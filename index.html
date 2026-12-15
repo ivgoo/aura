@@ -5970,8 +5970,7 @@
             <span></span>
         </div>
         <script>
-            // Telegram BOT_TOKEN and CHAT_ID are bound on the server, never exposed in this page.
-            const BRIEF_ENDPOINT = "/api/brief";
+            const BRIEF_ENDPOINT = "https://aura-orders-ivgoo.lucidchord64.chatgpt.site/api/brief";
             const TELEGRAM_USERNAME = "ivgooo";
             const PROMO_CODE_BASE = "AURA15";
             const PROMO_PERCENT = 15;
@@ -7022,27 +7021,19 @@
                 showDelivery('sending');
                 lockBrief(true);
                 let delivered = false;
-               try {
-            const BOT_TOKEN = "9242543883:AAFcDCXrnoJCVpmN6FxLm9Qa3GYBYVuSQ8k";
-            const CHAT_ID = "724693252";
-            const serviceName = (t.offers && t.offers[service]) ? `${t.offers[service][0]} (${t.offers[service][1]})` : service;
-            const styleName = (t.styles && t.styles[style]) ? t.styles[style] : style;
-            const text = `🚀 НОВАЯ ЗАЯВКА // AURA STUDIO\n\n• Услуга: ${serviceName}\n• Стиль: ${styleName}\n• Контакт: ${data.contact}\n• Промокод: ${activePromoCode ? activePromoCode + ' (-' + activeDiscount + '%)' : 'Нет'}\n• Язык сайта: ${lang.toUpperCase()}`;
-            
-                        const apiUrl = "https://api." + "telegram.org/bot" + BOT_TOKEN + "/sendMessage";
-
-            const response = await fetch(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    chat_id: CHAT_ID,
-                    text: text
-                }),
-                signal: controller.signal
-            });
-            const resData = await response.json();
-            delivered = response.ok && resData.ok === true;
-        } catch (err) {
+                try {
+                    const response = await fetch(BRIEF_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        mode: 'cors', credentials: 'omit', redirect: 'error',
+                        referrerPolicy: 'no-referrer', cache: 'no-store',
+                        body: JSON.stringify(data),
+                        signal: controller.signal
+                    });
+                    const result = await response.json();
+                    delivered = response.ok && result.ok === true;
+                } catch {
+                    delivered = false;
                 } finally {
                     clearTimeout(timeout);
                     lockBrief(false);
