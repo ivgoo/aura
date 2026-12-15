@@ -7020,24 +7020,27 @@
                 showDelivery('sending');
                 lockBrief(true);
                 let delivered = false;
-                try {
-                    if (location.protocol === 'file:')
-                        throw new Error('Server required');
-                    const response = await fetch(BRIEF_ENDPOINT, {
-                        method: 'POST',
-                        mode: 'same-origin',
-                        credentials: 'same-origin',
-                        redirect: 'error',
-                        cache: 'no-store',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json'
-                        },
-                        body: JSON.stringify(data),
-                        signal: controller.signal
-                    });
-                    delivered = response.ok && (await response.json()).ok === true;
-                } catch {// Never retry without a user action. A lost reply does not imply a lost brief.
+               try {
+            const BOT_TOKEN = "9242543883:AAFcDCXrnoJCVpmN6FxLm9Qa3GYBYVuSQ8k";
+            const CHAT_ID = "724693252";
+            const serviceName = (t.offers && t.offers[service]) ? `${t.offers[service][0]} (${t.offers[service][1]})` : service;
+            const styleName = (t.styles && t.styles[style]) ? t.styles[style] : style;
+            const text = `🚀 НОВАЯ ЗАЯВКА // AURA STUDIO\n\n• Услуга: ${serviceName}\n• Стиль: ${styleName}\n• Контакт: ${data.contact}\n• Промокод: ${activePromoCode ? activePromoCode + ' (-' + activeDiscount + '%)' : 'Нет'}\n• Язык сайта: ${lang.toUpperCase()}`;
+            
+                        const apiUrl = "https://api." + "telegram.org/bot" + BOT_TOKEN + "/sendMessage";
+
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: CHAT_ID,
+                    text: text
+                }),
+                signal: controller.signal
+            });
+            const resData = await response.json();
+            delivered = response.ok && resData.ok === true;
+        } catch (err) {
                 } finally {
                     clearTimeout(timeout);
                     lockBrief(false);
